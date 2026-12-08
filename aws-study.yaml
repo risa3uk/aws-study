@@ -5,6 +5,14 @@ Parameters:
   DBPassword:
     Type: String
     NoEcho: true
+  NotificationEmail:
+    Type: String
+    NoEcho: true
+    Description: SNS notification email address
+  MyIp:
+    Type: String
+    NoEcho: true
+    Description: My IP address CIDR
 
 Resources:
 
@@ -95,7 +103,7 @@ Resources:
         - IpProtocol: tcp
           FromPort: 22
           ToPort: 22
-          CidrIp: 125.195.21.193/32
+          CidrIp: !Ref MyIp
         - IpProtocol: tcp 
           FromPort: 80
           ToPort: 80
@@ -275,6 +283,7 @@ Resources:
       DefaultActions:
         - Type: forward
           TargetGroupArn: !Ref ELBTargetGroup
+      
  
 #Alarm 
   AlarmTopic:
@@ -283,7 +292,7 @@ Resources:
       TopicName: awsstudy-alarm-topic
       Subscription:
         - Protocol: email
-          Endpoint: ja.matane.iwtr@gmail.com
+          Endpoint: !Ref NotificationEmail
 
 
   cloudWatchAlarm:
@@ -305,7 +314,7 @@ Resources:
       Statistic: Average
       Period: 300
       EvaluationPeriods: 1
-      Threshold: 0.1
+      Threshold: 70
       ComparisonOperator: GreaterThanOrEqualToThreshold
        
 
@@ -338,7 +347,7 @@ Resources:
   MyWebACLAssociation:
     Type: AWS::WAFv2::WebACLAssociation
     Properties:
-      ResourceArn: !GetAtt myELBname.LoadBalancerArn
+      ResourceArn: !Ref myELBname
       WebACLArn: !GetAtt WAFWebACL.Arn
 
   
